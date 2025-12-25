@@ -1,0 +1,92 @@
+-- ==========================================
+-- Tác giả: Phi (Minecraft Style)
+local MyName = "Phi dep trai soc lo" 
+-- ==========================================
+
+local ScreenGui = Instance.new("ScreenGui")
+local MainFrame = Instance.new("Frame")
+local Title = Instance.new("TextLabel")
+local FlyButton = Instance.new("TextButton")
+local SpeedInput = Instance.new("TextBox")
+
+ScreenGui.Parent = game.CoreGui
+MainFrame.Name = "PhiMinecraftHub"
+MainFrame.Parent = ScreenGui
+MainFrame.BackgroundColor3 = Color3.fromRGB(60, 60, 60) -- Màu xám đá Minecraft
+MainFrame.BorderSizePixel = 4
+MainFrame.BorderColor3 = Color3.fromRGB(0, 0, 0)
+MainFrame.Position = UDim2.new(0.5, -100, 0.5, -75)
+MainFrame.Size = UDim2.new(0, 200, 0, 150)
+MainFrame.Active = true
+MainFrame.Draggable = true
+
+-- Font Minecraft (Dùng Arcade cho giống nốt nhạc/pixel)
+local MC_FONT = Enum.Font.Arcade 
+
+Title.Parent = MainFrame
+Title.Size = UDim2.new(1, 0, 0, 35)
+Title.Text = "PHI'S FLY MOD"
+Title.Font = MC_FONT
+Title.TextSize = 18
+Title.TextColor3 = Color3.fromRGB(255, 255, 255)
+Title.BackgroundColor3 = Color3.fromRGB(34, 177, 76) -- Màu cỏ Minecraft
+Title.BorderSizePixel = 2
+
+FlyButton.Parent = MainFrame
+FlyButton.Position = UDim2.new(0.1, 0, 0.35, 0)
+FlyButton.Size = UDim2.new(0.8, 0, 0.3, 0)
+FlyButton.Text = "ENABLE FLY"
+FlyButton.Font = MC_FONT
+FlyButton.TextSize = 20
+FlyButton.TextColor3 = Color3.new(1,1,1)
+FlyButton.BackgroundColor3 = Color3.fromRGB(128, 128, 128) -- Màu nút bấm MC
+FlyButton.BorderSizePixel = 2
+
+SpeedInput.Parent = MainFrame
+SpeedInput.Position = UDim2.new(0.1, 0, 0.75, 0)
+SpeedInput.Size = UDim2.new(0.8, 0, 0.2, 0)
+SpeedInput.Text = "50"
+SpeedInput.Font = MC_FONT
+SpeedInput.TextSize = 15
+SpeedInput.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+SpeedInput.TextColor3 = Color3.fromRGB(0, 255, 0)
+SpeedInput.PlaceholderText = "SPEED..."
+
+-- Logic Fly (Fixed trôi)
+local plr = game.Players.LocalPlayer
+local flying = false
+local speed = 50
+
+FlyButton.MouseButton1Click:Connect(function()
+    flying = not flying
+    if flying then
+        FlyButton.Text = "FLYING..."
+        FlyButton.BackgroundColor3 = Color3.fromRGB(255, 0, 0)
+        
+        local bg = Instance.new("BodyGyro", plr.Character.HumanoidRootPart)
+        local bv = Instance.new("BodyVelocity", plr.Character.HumanoidRootPart)
+        bg.maxTorque = Vector3.new(9e9, 9e9, 9e9)
+        bg.P = 9e4
+        bv.maxForce = Vector3.new(9e9, 9e9, 9e9)
+        
+        spawn(function()
+            while flying do
+                speed = tonumber(SpeedInput.Text) or 50
+                bg.cframe = game.Workspace.CurrentCamera.CFrame
+                local moveDir = plr.Character.Humanoid.MoveDirection
+                if moveDir.Magnitude > 0 then
+                    bv.velocity = moveDir * speed
+                else
+                    bv.velocity = Vector3.new(0, 0, 0)
+                end
+                plr.Character.Humanoid.PlatformStand = true
+                task.wait()
+            end
+            bg:Destroy()
+            bv:Destroy()
+            plr.Character.Humanoid.PlatformStand = false
+            FlyButton.Text = "ENABLE FLY"
+            FlyButton.BackgroundColor3 = Color3.fromRGB(128, 128, 128)
+        end)
+    end
+end)
